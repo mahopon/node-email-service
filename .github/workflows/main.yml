@@ -40,12 +40,12 @@ jobs:
         run: |
           REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
           NEW_IMAGE="${REGISTRY}/${IMAGE}:latest"
-          WITH_TAG="${REGISTRY}/${NEW_IMAGE}:${GITHUB_SHA}"
+          WITH_TAG="${REGISTRY}/${IMAGE}:${GITHUB_SHA}"
 
-          docker build -t "${IMAGE}" .
-          docker tag "${IMAGE}" "${WITH_TAG}"
+          docker build -t "${NEW_IMAGE}" .
+          docker tag "${NEW_IMAGE}" "${WITH_TAG}"
 
           docker push "${WITH_TAG}"
-          docker push "${IMAGE}"
+          docker push "${NEW_IMAGE}"
 
           echo "Published ${WITH_TAG}"
