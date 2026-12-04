@@ -27,7 +27,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
       - name: AWS Auth
-        uses: aws=acttions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-arn: $ROLE_ARN
           aws-region: $AWS_REGION
