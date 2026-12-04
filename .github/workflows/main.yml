@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  ROLE_ARN: ${{ secrets.ROLE_ARN }}
+  AWS_REGION: ${{ secrets.AWS_REGION }}
+  IMAGE: node-email-service
+  ACCOUNT_ID: ${{ secrets.ACCOUNT_ID }}
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+
+    container:
+      image: node:24-alpine
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: AWS Auth
+        with:
+          role-arn: $ROLE_ARN
+          aws-region: $AWS_REGION
+      - name: Login to ECR
+        run: |
+          REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+          aws ecr get-login-password --region "$AWS_REGION" \
+          | docker login --username AWS --password-stdin "$REGISTRY"
+      - name: Build and push image
+        run: |
+          REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+          IMAGE="${REGISTRY}/${IMAGE}:latest"
+          WITH_TAG="${REGISTRY}/${IMAGE}:${GITHUB_SHA}"
+
+          docker build -t "${IMAGE}"
+          docker tag "${IMAGE}" "${WITH_TAG}"
+
+          docker push "${WITH_TAG}"
+          docker push "${IMAGE}"
+
+          echo "Published ${WITH_TAG}"
