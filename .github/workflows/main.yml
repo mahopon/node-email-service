@@ -23,13 +23,11 @@ jobs:
   push:
     runs-on: ubuntu-latest
 
-    container:
-      image: node:24-alpine
-
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
       - name: AWS Auth
+        uses: aws=acttions/configure-aws-credentials@v6
         with:
           role-arn: $ROLE_ARN
           aws-region: $AWS_REGION
@@ -41,8 +39,8 @@ jobs:
       - name: Build and push image
         run: |
           REGISTRY="${ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
-          IMAGE="${REGISTRY}/${IMAGE}:latest"
-          WITH_TAG="${REGISTRY}/${IMAGE}:${GITHUB_SHA}"
+          NEW_IMAGE="${REGISTRY}/${IMAGE}:latest"
+          WITH_TAG="${REGISTRY}/${NEW_IMAGE}:${GITHUB_SHA}"
 
           docker build -t "${IMAGE}"
           docker tag "${IMAGE}" "${WITH_TAG}"
