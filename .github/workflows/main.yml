@@ -42,7 +42,7 @@ jobs:
           NEW_IMAGE="${REGISTRY}/${IMAGE}:latest"
           WITH_TAG="${REGISTRY}/${NEW_IMAGE}:${GITHUB_SHA}"
 
-          docker build -t "${IMAGE}"
+          docker build -t "${IMAGE}" .
           docker tag "${IMAGE}" "${WITH_TAG}"
 
           docker push "${WITH_TAG}"
